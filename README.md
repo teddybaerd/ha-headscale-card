@@ -3,7 +3,7 @@
 Illustrated Home Assistant dashboard card for the [Headscale Monitor integration](https://github.com/teddybaerd/headscale-ha).
 It draws your **active** Headscale connections as a plan, with IP address and last seen time.
 
-**Requires** the [Headscale Monitor integration](https://github.com/teddybaerd/headscale-ha). The integration also ships a simpler tile card (`custom:headscale-monitor-card`); both can be used side by side.
+**Requires** the [Headscale Monitor integration](https://github.com/teddybaerd/headscale-ha).
 
 | Dark | Light, router offline |
 | --- | --- |
