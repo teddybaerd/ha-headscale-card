@@ -38,7 +38,7 @@ const vpBack = (night, uid) =>
 
 const DOMAIN = "headscale_monitor";
 const TAG = "headscale-tunnel-card";
-const VERSION = "0.1.1";
+const VERSION = "0.1.2";
 const REPO = "https://github.com/teddybaerd/ha-headscale-card";
 const KEYS = ["online", "ip", "last_seen", "expiry", "available_routes", "approved_routes"];
 const EXIT_ROUTES = ["0.0.0.0/0", "::/0"];
@@ -172,7 +172,7 @@ const STYLE = `
   .lvl-ok, .lvl-up { --c: var(--green); } .lvl-alert { --c: var(--red); } .lvl-check { --c: var(--amber); } .lvl-none { --c: var(--grey); }
   .t-green { --t: var(--green); } .t-red { --t: var(--red); } .t-amber { --t: var(--amber); } .t-violet { --t: var(--violet); } .t-grey { --t: var(--grey); }
 
-  .banner { position: relative; display: flex; align-items: flex-start; height: 90px; margin: -12px -12px 0; overflow: hidden;
+  .banner { position: relative; display: flex; align-items: flex-start; height: 108px; margin: -12px -12px 0; overflow: hidden;
     background: linear-gradient(#d6e6f8, #eff6fd); --bt: #0d2a45; --bs: #35536f; --sw: min(230px, 55%); --sk: 1; }
   .banner.night { background: linear-gradient(#121b30, #22304c); --bt: #fff; --bs: rgba(255,255,255,.82); }
   .hills { position: absolute; left: 0; bottom: 10px; width: 100%; height: calc(80px * var(--sk)); }

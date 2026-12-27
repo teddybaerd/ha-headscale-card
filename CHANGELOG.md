@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Taller header, so title and subtitle no longer touch the illustration.
+
 ## 0.1.1
 
 - Node names and "last seen" wrap instead of being cut off on narrow screens; the lines follow the tile heights.
