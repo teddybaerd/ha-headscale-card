@@ -13,6 +13,10 @@ History and device list unfolded: [screenshot](screenshots/open.png). All names 
 
 ## Installation
 
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=teddybaerd&repository=ha-headscale-card&category=plugin)
+
+Click the button, choose your Home Assistant instance and confirm. Or add it manually:
+
 1. Home Assistant 2026.11 or later: **Settings → Marketplace → Add from link** (older: HACS → Custom repositories, type Dashboard) and enter `https://github.com/teddybaerd/ha-headscale-card`.
 2. Install it and reload the browser.
 3. Add the card **Headscale Tunnel Card** to a dashboard. The Headscale sensors are found automatically.
