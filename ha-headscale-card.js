@@ -38,7 +38,7 @@ const vpBack = (night, uid) =>
 
 const DOMAIN = "headscale_monitor";
 const TAG = "headscale-tunnel-card";
-const VERSION = "0.1.0";
+const VERSION = "0.1.1";
 const REPO = "https://github.com/teddybaerd/ha-headscale-card";
 const KEYS = ["online", "ip", "last_seen", "expiry", "available_routes", "approved_routes"];
 const EXIT_ROUTES = ["0.0.0.0/0", "::/0"];
@@ -195,21 +195,23 @@ const STYLE = `
   .subt { font-size: 13px; color: var(--bs, var(--secondary-text-color)); }
 
   .plan { display: grid; grid-template-columns: 100px minmax(30px, 1fr) minmax(0, 186px); align-items: center; margin-top: 12px; }
+  .links { align-self: stretch; }
   .home { box-sizing: border-box; height: 112px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; border-radius: 10px; text-align: center; background: var(--box); }
   .home svg { width: 70px; height: 50px; } .home b { font-size: 13.5px; } .home span { font-size: 11.5px; line-height: 1.2; color: var(--grey); }
-  .links { position: relative; height: 100%; } .links svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .links { position: relative; } .links svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .links path { fill: none; vector-effect: non-scaling-stroke; }
   .tn { stroke: color-mix(in srgb, var(--t) 62%, var(--bg)); stroke-width: 3; }
   .run { stroke: var(--bg); stroke-width: 1.4; stroke-dasharray: 4 12; stroke-linecap: round; opacity: .85; }
   .nds { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   button { all: unset; box-sizing: border-box; cursor: pointer; }
   button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
-  .nd { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 0 9px; border-radius: 10px; background: var(--box); overflow: hidden; }
+  .nd { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 5px 9px; border-radius: 10px; background: var(--box); }
   .nd ha-icon { flex: none; --mdc-icon-size: 20px; color: var(--t); }
   .px { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .cn { font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cs { font-size: 11.5px; line-height: 1.35; font-weight: 500; color: color-mix(in srgb, var(--t) 70%, var(--primary-text-color)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cm { font-size: 11px; line-height: 1.35; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+  .cn { font-size: 13px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .cs { font-size: 11.5px; line-height: 1.35; font-weight: 500; color: color-mix(in srgb, var(--t) 70%, var(--primary-text-color)); overflow-wrap: anywhere; }
+  .cm { font-size: 11px; line-height: 1.35; color: var(--grey); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .nw { display: inline-block; white-space: nowrap; }
   .hint { margin-top: 12px; border-radius: 10px; padding: 10px 12px; font-size: 13px; color: var(--grey); background: var(--box); }
 
   .b3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(86px, 1fr)); gap: 8px; margin-top: 12px; }
@@ -226,7 +228,6 @@ const STYLE = `
   .ct { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px; border-radius: 10px; background: var(--box); }
   .ci { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--t); background: color-mix(in srgb, var(--t) 16%, transparent); }
   .ci ha-icon { --mdc-icon-size: 18px; }
-  .ct .cs { white-space: normal; overflow-wrap: anywhere; }
   .days { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
   .dr { display: grid; grid-template-columns: minmax(0, 120px) minmax(0, 1fr) 46px; align-items: center; gap: 8px; }
   .dr .cn { font-size: 12px; } .dr b { font-size: 12px; text-align: right; white-space: nowrap; }
@@ -271,6 +272,7 @@ class HeadscaleTunnelCard extends HTMLElement {
     this._open = {};
     this._history = {};
     this._uid = Math.random().toString(36).slice(2, 7);
+    this._resize = window.ResizeObserver ? new ResizeObserver(() => this._layout()) : null;
     this.shadowRoot.addEventListener("click", (ev) => {
       const fold = ev.target.closest?.("[data-fold]")?.dataset.fold;
       if (fold) {
@@ -359,7 +361,7 @@ class HeadscaleTunnelCard extends HTMLElement {
 
   _meta(n, t) {
     return (this._config.show_ip !== false ? `<span class="cm">${esc(n.ip)}</span>` : "") +
-      (this._config.show_last_seen !== false ? `<span class="cm">${esc(t.seen)}: ${esc(this._date(n.seen))}</span>` : "");
+      (this._config.show_last_seen !== false ? `<span class="cm">${esc(t.seen)}: ${this._date(n.seen).split(" ").map((part) => `<span class="nw">${esc(part)}</span>`).join(" ")}</span>` : "");
   }
 
   _banner(state, label, sub) {
@@ -390,13 +392,31 @@ class HeadscaleTunnelCard extends HTMLElement {
       return `<path class="tn t-${n.exit ? "violet" : "green"}" d="${d}"/>` +
         (move ? `<path class="run" d="${d}"><animate attributeName="stroke-dashoffset" values="16;0" dur="1.6s" repeatCount="indefinite"/></path>` : "");
     });
-    const tiles = up.map((n) => `<button class="nd t-${n.exit ? "violet" : "green"}" style="height:${h}px" data-entity="${esc(n.entity)}" title="${esc(n.name)}">
+    const tiles = up.map((n) => `<button class="nd t-${n.exit ? "violet" : "green"}" style="min-height:${h}px" data-entity="${esc(n.entity)}" title="${esc(n.name)}">
       <ha-icon icon="${n.icon}"></ha-icon><span class="px"><span class="cn">${esc(n.name)}</span>${lines === 1 ? `<span class="cs">${esc(n.exit ? t.exit : t.online)}</span>` : this._meta(n, t)}</span></button>`);
     const u = `vp${this._uid}h`;
-    return `<div class="plan" style="height:${H}px"><div class="home"><svg viewBox="0 0 76 54" aria-hidden="true"><defs>${vpHouseDefs(u)}</defs>${vpHouse(u, 8, 54, 0.068)}</svg>
+    return `<div class="plan" style="min-height:${H}px"><div class="home"><svg viewBox="0 0 76 54" aria-hidden="true"><defs>${vpHouseDefs(u)}</defs>${vpHouse(u, 8, 54, 0.068)}</svg>
       <b>${esc(t.home)}</b><span>${esc(t.tunnels(up.length))}</span></div>
       <div class="links"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true">${paths.join("")}</svg></div>
       <div class="nds">${tiles.join("")}</div></div>`;
+  }
+
+  /* Tiles wrap their text, so their height is only known after rendering: aim each line at its tile. */
+  _layout() {
+    const box = this.shadowRoot.querySelector(".nds");
+    const svg = this.shadowRoot.querySelector(".links svg");
+    const height = svg?.parentElement.clientHeight;
+    if (!box || !height) return;
+    const top = svg.parentElement.getBoundingClientRect().top;
+    const paths = [...svg.querySelectorAll("path")];
+    const tiles = [...box.children];
+    const each = paths.length / tiles.length; // line, plus the moving dashes if animated
+    svg.setAttribute("viewBox", `0 0 100 ${height}`);
+    tiles.forEach((tile, i) => {
+      const r = tile.getBoundingClientRect();
+      const y = r.top + r.height / 2 - top;
+      for (let k = 0; k < each; k++) paths[i * each + k].setAttribute("d", `M0 ${height / 2}C46 ${height / 2} 40 ${y} 100 ${y}`);
+    });
   }
 
   _tile(icon, name, text, tone, entity, meta = "") {
@@ -477,6 +497,10 @@ class HeadscaleTunnelCard extends HTMLElement {
     const focus = active?.fold ? `[data-fold="${active.fold}"]` : active?.entity ? `[data-entity="${CSS.escape(active.entity)}"]` : null;
     this.shadowRoot.innerHTML = `<style>${STYLE}</style>${html}`;
     if (focus) this.shadowRoot.querySelector(focus)?.focus();
+    this._resize?.disconnect();
+    const tiles = this.shadowRoot.querySelector(".nds");
+    if (tiles) this._resize?.observe(tiles);
+    this._layout();
   }
 }
 
